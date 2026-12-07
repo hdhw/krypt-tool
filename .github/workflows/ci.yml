@@ -10,9 +10,6 @@ on:
 jobs:
   build-and-test:
     runs-on: windows-latest
-    defaults:
-      run:
-        shell: pwsh
     steps:
       - name: Check out
         uses: actions/checkout@v4
