@@ -84,7 +84,7 @@ jobs:
           exit 0
 
       - name: Upload the binary
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: krypt-windows-x64
           path: build/Release/krypt.exe
