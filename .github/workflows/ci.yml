@@ -12,7 +12,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # The hosted image's Visual Studio version moves over time (2022, 2026),
       # so discover the installed toolset instead of hardcoding a generator.
@@ -71,13 +71,17 @@ jobs:
         run: |
           $driver = "C:\Windows\System32\drivers\tcpip.sys"
           if (Test-Path $driver) {
-            build\Release\krypt.exe inspect $driver --no-banner --no-color
-            if ($LASTEXITCODE -gt 1) {
-              throw "inspect returned $LASTEXITCODE, expected 0 or 1"
+            & build\Release\krypt.exe inspect $driver --no-banner --no-color
+            $code = $LASTEXITCODE
+            if ($code -gt 1) {
+              throw "inspect returned $code, expected 0 or 1"
             }
           } else {
             Write-Host "No sample driver on this image; skipping."
           }
+          # pwsh propagates $LASTEXITCODE from the last native command, so end
+          # the script explicitly once the code has been validated.
+          exit 0
 
       - name: Upload the binary
         uses: actions/upload-artifact@v4
