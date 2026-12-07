@@ -1,5 +1,7 @@
 # KRYPT
 
+[![CI](https://github.com/hdhw/krypt-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/hdhw/krypt-tool/actions/workflows/ci.yml)
+
 **Windows Kernel Driver Command-Line Toolkit**
 
 KRYPT inspects Windows kernel driver files (`.sys`) from the terminal and tells
