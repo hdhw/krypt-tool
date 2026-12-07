@@ -63,13 +63,18 @@ jobs:
       - name: Smoke test sysinfo
         run: build\Release\krypt.exe sysinfo --no-banner
 
+      # 0 and 1 both mean the tool ran and produced a report; 1 is a
+      # warning-level finding, which a genuine system driver may well have.
+      # 2, 64 and 69 are the failures worth catching.
       - name: Smoke test inspect a real driver
         shell: pwsh
         run: |
           $driver = "C:\Windows\System32\drivers\tcpip.sys"
           if (Test-Path $driver) {
             build\Release\krypt.exe inspect $driver --no-banner --no-color
-            if ($LASTEXITCODE -ne 0) { throw "inspect returned $LASTEXITCODE" }
+            if ($LASTEXITCODE -gt 1) {
+              throw "inspect returned $LASTEXITCODE, expected 0 or 1"
+            }
           } else {
             Write-Host "No sample driver on this image; skipping."
           }
