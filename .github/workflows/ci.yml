@@ -23,16 +23,16 @@ jobs:
       - name: Unit tests
         run: ctest --test-dir build -C Release --output-on-failure
 
-      - name: Smoke test: help
+      - name: Smoke test help
         run: build\Release\krypt.exe help
 
-      - name: Smoke test: version
+      - name: Smoke test version
         run: build\Release\krypt.exe version
 
-      - name: Smoke test: sysinfo
+      - name: Smoke test sysinfo
         run: build\Release\krypt.exe sysinfo --no-banner
 
-      - name: Smoke test: inspect a real driver
+      - name: Smoke test inspect a real driver
         shell: pwsh
         run: |
           $driver = "C:\Windows\System32\drivers\tcpip.sys"
