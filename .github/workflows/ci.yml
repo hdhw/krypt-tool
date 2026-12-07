@@ -14,8 +14,39 @@ jobs:
       - name: Check out
         uses: actions/checkout@v4
 
+      # The hosted image's Visual Studio version moves over time (2022, 2026),
+      # so discover the installed toolset instead of hardcoding a generator.
+      - name: Locate a Visual Studio with the C++ toolset
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+          if (-not (Test-Path $vswhere)) {
+            throw "vswhere.exe was not found at $vswhere"
+          }
+          $version = & $vswhere -latest -products * `
+            -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 `
+            -property installationVersion
+          if (-not $version) {
+            throw "No Visual Studio install with the C++ toolset was found."
+          }
+          $major = [int]($version.Split('.')[0])
+          # CMake's generator names: 17 -> "Visual Studio 17 2022", 18 -> 18 2026.
+          $calendar = switch ($major) {
+            17 { 2022 }
+            18 { 2026 }
+            default { throw "Unknown Visual Studio major version $major" }
+          }
+          $generator = "Visual Studio $major $calendar"
+          Write-Host "Found Visual Studio $version; using generator '$generator'"
+          "CMAKE_GENERATOR=$generator" >> $env:GITHUB_ENV
+          "CMAKE_ARCH=x64" >> $env:GITHUB_ENV
+
       - name: Configure CMake
-        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DKRYPT_BUILD_TESTS=ON
+        run: >-
+          cmake -S . -B build
+          -G "$env:CMAKE_GENERATOR"
+          -A "$env:CMAKE_ARCH"
+          -DKRYPT_BUILD_TESTS=ON
 
       - name: Build (Release)
         run: cmake --build build --config Release --parallel 4
