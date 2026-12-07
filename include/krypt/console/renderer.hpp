@@ -87,6 +87,11 @@ class Renderer {
   // Writes a summary footer: `[+] Inspection completed in 0.42 s` plus rules.
   void footer(std::string_view command, double elapsed_seconds) const;
 
+  // In quiet mode the informational progress lines are dropped; results,
+  // warnings and errors stay.
+  void set_quiet(bool enabled) noexcept { quiet_ = enabled; }
+  [[nodiscard]] bool quiet() const noexcept { return quiet_; }
+
   // When enabled, every status line is prefixed with a muted `[HH:MM:SS]`
   // stamp, e.g. `[18:42:07] [*] Inspecting PE headers...`. Interactively off
   // by default; `--timestamps` flips it on.
@@ -113,6 +118,7 @@ class Renderer {
   static constexpr int kKeyWidth = 22;
 
   bool show_timestamps_ = false;
+  bool quiet_ = false;
 
   // Width of a string in terminal cells.
   [[nodiscard]] std::size_t display_width(std::string_view utf8_text) const;

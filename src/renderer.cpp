@@ -231,6 +231,9 @@ void Renderer::section(std::string_view title) const {
 
 void Renderer::status(Status level, std::string_view message) const {
   auto& terminal = Terminal::instance();
+  // Quiet mode drops the informational progress lines; results, warnings and
+  // errors are all still reported.
+  if (quiet_ && level == Status::Info) return;
   if (show_timestamps_) {
     styled(Tone::Muted, "[" + current_local_time() + "] ");
   }
