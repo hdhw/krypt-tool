@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DKRYPT_BUILD_TESTS=ON
+
+      - name: Build (Release)
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Smoke test: help
+        run: build\Release\krypt.exe help
+
+      - name: Smoke test: version
+        run: build\Release\krypt.exe version
+
+      - name: Smoke test: sysinfo
+        run: build\Release\krypt.exe sysinfo --no-banner
+
+      - name: Smoke test: inspect a real driver
+        shell: pwsh
+        run: |
+          $driver = "C:\Windows\System32\drivers\tcpip.sys"
+          if (Test-Path $driver) {
+            build\Release\krypt.exe inspect $driver --no-banner --no-color
+            if ($LASTEXITCODE -ne 0) { throw "inspect returned $LASTEXITCODE" }
+          } else {
+            Write-Host "No sample driver on this image; skipping."
+          }
+
+      - name: Upload the binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: krypt-windows-x64
+          path: build/Release/krypt.exe
+          if-no-files-found: error

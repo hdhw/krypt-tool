@@ -1,0 +1,50 @@
+# Build output
+build/
+cmake-build*/
+out/
+bin/
+obj/
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+cmake_install.cmake
+CTestTestfile.cmake
+Makefile
+*.vcxproj*
+*.sln
+*.dir/
+
+# MSVC / compiler artefacts
+*.obj
+*.pdb
+*.ilk
+*.exe
+*.lib
+*.exp
+*.dll
+*.iobj
+*.ipdb
+*.idb
+*.tlog
+*.recipe
+*.lastbuildstate
+*.vcxproj.user
+.vs/
+
+# Visual Studio
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Editor / OS noise
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Test output
+Testing/
